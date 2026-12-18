@@ -1,0 +1,30 @@
+# Repository pubblico: solo la parte generica del progetto.
+# Tutto il materiale personale (reference, schede, render, .blend, appunti) resta locale.
+
+# --- dati e output locali
+/references/*
+!/references/README.md
+/characters/*
+!/characters/_STYLE.md
+!/characters/_TEMPLATE.md
+/blender/
+/renders/
+/exports/
+/tools/
+*.zip
+*.blend
+*.blend1
+
+# --- appunti e configurazione personali
+/CLAUDE.local.md
+/TODO.md
+/.claude/
+
+# --- script dei propri personaggi (l'esempio resta pubblico)
+/scripts/build_*.py
+!/scripts/build_example.py
+
+# --- ambienti e cache
+__pycache__/
+*.pyc
+/.venv*/

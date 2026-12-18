@@ -1,0 +1,6 @@
+# Ambiente Python per scripts/depth_from_ref.py (separato dal Python di Blender)
+# es.: uv venv .venv-depth && uv pip install -p .venv-depth -r requirements-depth.txt
+torch>=2.3
+transformers>=4.45
+pillow>=10
+numpy>=1.26
