@@ -126,9 +126,11 @@ def mat(name, hex_color, rough=0.55, sss=0.0, coat=0.0, metal=0.0,
     return m
 
 
-def eye_mat(name, iris_hex, sclera_ring=0.88):
+def eye_mat(name, iris_hex, sclera_ring=0.88, pupil=0.36, sclera=True):
     """Occhio lucido stile Mini Pop su una sfera di raggio 1 (fronte = -Y locale):
-    pupilla nera, iride col colore dato (più chiara al centro), anello scuro, sclera bianca."""
+    pupilla nera (raggio `pupil`), iride col colore dato (più chiara vicino alla pupilla),
+    anello scuro a `sclera_ring`, poi sclera bianca; sclera=False = bordo nero fino in fondo
+    (occhi tutto iride, come molte statuette)."""
     full = f"MP_eye_{name}"
     m = bpy.data.materials.get(full)
     if m:
@@ -156,15 +158,16 @@ def eye_mat(name, iris_hex, sclera_ring=0.88):
     dark = tuple(c * 0.35 for c in iris[:3]) + (1.0,)
     cr = ramp.color_ramp
     cr.interpolation = "LINEAR"
+    white = (0.9, 0.9, 0.88, 1) if sclera else (0.004, 0.004, 0.004, 1)
     stops = [
         (0.0, (0.004, 0.004, 0.004, 1)),
-        (0.36, (0.004, 0.004, 0.004, 1)),
-        (0.40, light),
+        (pupil, (0.004, 0.004, 0.004, 1)),
+        (pupil + 0.04, light),
         (0.70, iris),
         (sclera_ring - 0.04, dark),
         (sclera_ring, dark),
-        (sclera_ring + 0.02, (0.9, 0.9, 0.88, 1)),
-        (1.0, (0.9, 0.9, 0.88, 1)),
+        (sclera_ring + 0.02, white),
+        (1.0, white),
     ]
     cr.elements[0].position, cr.elements[0].color = stops[0]
     cr.elements[1].position, cr.elements[1].color = stops[-1]

@@ -14,14 +14,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import importlib  # noqa: E402
 
-import bpy  # noqa: E402
-from mathutils import Vector  # noqa: E402
-
 import basemesh as BM  # noqa: E402
+import face as F  # noqa: E402
 import mp_lib as L  # noqa: E402
+import rig as R  # noqa: E402
 
 importlib.reload(L)
+importlib.reload(R)
 importlib.reload(BM)
+importlib.reload(F)
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 GENDER = ARGS[0] if ARGS else "male"
@@ -29,43 +30,22 @@ LABEL = ARGS[1] if len(ARGS) > 1 else "Mini Pop"
 P = f"example_{GENDER}"
 
 
-def add_eyes(head, hc, iris="#2B6CB0", r=0.058, sep=0.112, dz=-0.045):
-    m_eye = L.eye_mat(P, iris)
-    m_hl = L.mat("eye_highlight", "#FFFFFF", rough=0.2, emission=2.0)
-    for sx in (-1, 1):
-        pt, nrm = L.surface_point(head, sx * sep, hc.z + dz)
-        center = pt - nrm * r * 0.25
-        eye = L.sphere(f"{P}_eye_{'r' if sx < 0 else 'l'}", center, (r, r * 0.55, r), m_eye)
-        fwd = (Vector((0, -1, 0)) * 0.6 + nrm * 0.4).normalized()
-        L.look_rot(eye, fwd, axis="-Y")
-        front = center + fwd * r * 0.55
-        L.sphere(f"{eye.name}_hl1", front + Vector((-0.32 * r, -0.005, 0.34 * r)), r * 0.2, m_hl, seg=16)
-        L.sphere(f"{eye.name}_hl2", front + Vector((0.3 * r, -0.005, -0.3 * r)), r * 0.09, m_hl, seg=12)
-
-
 def build():
     L.clear_scene()
     L.set_collection(P)
-    parts = BM.import_base(GENDER, P)
-    info = BM.adapt(parts)
-    for k in ("eyes",):  # gli occhi del modello base sono dischi piatti: uso i nostri
-        if k in parts:
-            bpy.data.objects.remove(parts.pop(k))
-    BM.smooth_all(parts)
+    parts, info, arm = BM.build_base(GENDER, P)
+    # posa di esempio: braccia leggermente piegate, mani socchiuse
+    R.pose(arm, {"wrist.R": (-0.22, -0.05, 0.36), "wrist.L": (0.22, -0.05, 0.36),
+                 "elbow_pole.R": (-0.4, 0.3, 0.3), "elbow_pole.L": (0.4, 0.3, 0.3),
+                 "fist.R": 35, "fist.L": 35})
 
     skin = L.mat(f"{P}_skin", "#F6B482", rough=0.5, sss=0.25)
     colors = {"upper": L.mat(f"{P}_shirt", "#3A7BD5", rough=0.7),
               "lower": L.mat(f"{P}_pants", "#2E2B33", rough=0.75)}
-    for k, o in parts.items():
-        o.data.materials.clear()
-        o.data.materials.append(colors.get(k, skin))
+    BM.paint(parts, skin, colors)
 
-    add_eyes(parts["head"], info["head_center"])
+    R.attach(arm, F.add_eyes(P, parts["head"], info["head_center"]), "head")
     L.base_with_name(P, LABEL)
-    root = L.empty(f"{P}_root")
-    for ob in L.collection(P).objects:
-        if ob.parent is None and ob is not root:
-            ob.parent = root
 
 
 if __name__ == "__main__":

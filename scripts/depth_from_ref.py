@@ -8,6 +8,7 @@ Produce:
   <out>_detail.png   solo il dettaglio fine (rughe, pieghe): grigio 0.5 = neutro, scuro = solco
   <out>_relief.png   rilievo illuminato dalla sola forma stimata (senza colori) per controllo
   <out>_sheet.png    reference | rilievo | dettaglio affiancati
+  <out>_meta.json    ritaglio usato e dimensioni della reference (servono per riportare le mappe sul 3D)
 Modello: Depth Anything V2 (Apache 2.0 per Small, CC BY-NC 4.0 per Base/Large).
 """
 import sys
@@ -95,6 +96,13 @@ def main(ref, out, crop=None):
     sheet.paste(rel_img.convert("RGB"), (w + 20, 0))
     sheet.paste(det_img.convert("RGB"), (2 * w + 40, 0))
     sheet.save(f"{out}_sheet.png")
+    # il ritaglio serve per riportare le mappe sul 3D (face.relief_from_map): salvato accanto
+    import json
+    full = Image.open(ref).size
+    with open(f"{out}_meta.json", "w") as f:
+        json.dump({"reference": ref, "reference_size": list(full),
+                   "crop": [int(c) for c in crop] if crop else [0, 0, *full],
+                   "blur_radius": r}, f, indent=1)
     print("DEPTH OK", out, rgba.size)
 
 
